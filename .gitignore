@@ -1,0 +1,15 @@
+# Dependency directories
+node_modules/
+
+# Build outputs
+www/
+dist/
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+
+# OS metadata
+.DS_Store
+Thumbs.db
+*.log

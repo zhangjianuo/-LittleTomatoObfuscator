@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>小番茄混淆</title>
+    <script src="capacitor.js"></script>
+    <style>
+        :root {
+            --primary: #8b5cf6;
+            --primary-dark: #7c3aed;
+            --bg-color: #0f172a;
+            --surface: rgba(30, 41, 59, 0.7);
+            --surface-border: rgba(255, 255, 255, 0.1);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --danger: #ef4444;
+        }
+
+        body.light-mode {
+            --bg-color: #f1f5f9;
+            --surface: rgba(255, 255, 255, 0.8);
+            --surface-border: rgba(0, 0, 0, 0.1);
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+        }
+
+        body.light-mode.use-monet {
+            --primary: var(--monet-primary);
+            --primary-dark: var(--monet-primary-dark);
+            --bg-color: var(--monet-bg);
+            --surface: var(--monet-surface);
+            --text-main: #111827;
+            --text-muted: #4b5563;
+            --surface-border: rgba(0, 0, 0, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(139, 92, 246, 0.15), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(56, 189, 248, 0.15), transparent 25%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        body.light-mode {
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(139, 92, 246, 0.06), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(56, 189, 248, 0.06), transparent 25%);
+        }
+
+        .header {
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--surface-border);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            transition: background-color 0.3s ease;
+        }
+
+        body.light-mode .header {
+            background: rgba(241, 245, 249, 0.8);
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #a78bfa, #38bdf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-pill {
+            background: rgba(139, 92, 246, 0.15);
+            color: #a78bfa;
+            border: 1px solid var(--surface-border);
+            padding: 5px 12px;
+            border-radius: 14px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        .btn-pill.lossy {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+        }
+
+        body.light-mode .btn-pill {
+            background: rgba(139, 92, 246, 0.08);
+            color: #7c3aed;
+        }
+
+        body.light-mode .btn-pill.lossy {
+            background: rgba(0, 0, 0, 0.05);
+            color: #64748b;
+        }
+
+        .theme-toggle-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--surface-border);
+            color: var(--text-main);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .theme-toggle-btn:active {
+            transform: scale(0.9);
+        }
+
+        .theme-toggle-btn svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .container {
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .card {
+            background: var(--surface);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--surface-border);
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--surface-border);
+            border-radius: 16px;
+            height: 240px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            background: rgba(0, 0, 0, 0.2);
+            transition: border-color 0.3s ease;
+        }
+
+        .upload-area:active {
+            border-color: var(--primary);
+            background: rgba(139, 92, 246, 0.1);
+        }
+
+        .upload-icon {
+            width: 48px;
+            height: 48px;
+            color: var(--text-muted);
+        }
+
+        .upload-text {
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        #preview-container {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: none;
+            background: #000;
+        }
+
+        #preview-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        #file-input {
+            display: none;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--surface-border);
+            color: var(--text-main);
+            padding: 14px 20px;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border: none;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-full {
+            grid-column: span 2;
+        }
+
+        .loader-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(4px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            z-index: 5;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .loader-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .spinner {
+            width: 36px;
+            height: 36px;
+            border: 4px solid var(--surface-border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .tip {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-align: center;
+            line-height: 1.5;
+            margin-top: 10px;
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--text-main);
+            color: var(--bg-color);
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            transition: bottom 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 100;
+            white-space: nowrap;
+        }
+
+        .toast.show {
+            bottom: 30px;
+        }
+
+        .carousel-indicator {
+            position: absolute;
+            bottom: 12px;
+            left: 12px;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            padding: 4px 10px;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 600;
+            z-index: 10;
+            display: none;
+            user-select: none;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="light-mode">
+    <div class="header">
+        <h1>小番茄混淆</h1>
+        <div class="header-actions">
+            <button class="btn-pill" id="format-toggle">无损 (PNG)</button>
+            <button class="theme-toggle-btn" id="theme-toggle" aria-label="切换主题">
+                <svg class="sun-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+            </button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <div class="upload-area" id="upload-area">
+                <svg class="upload-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                </svg>
+                <div class="upload-text">点击选择图片</div>
+                
+                <div id="preview-container">
+                    <img id="preview-img" alt="预览图">
+                    <div id="carousel-indicator" class="carousel-indicator">1 / 1</div>
+                </div>
+
+                <div class="loader-overlay" id="loader">
+                    <div class="spinner"></div>
+                    <div class="upload-text" id="loader-text">处理中，请稍候...</div>
+                </div>
+            </div>
+            
+            <input type="file" id="file-input" accept="image/*" multiple>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-primary" id="btn-enc" disabled>
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                加密混淆
+            </button>
+            <button class="btn btn-primary" id="btn-dec" disabled>
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"></path></svg>
+                解密还原
+            </button>
+            <button class="btn" id="btn-restore" disabled>恢复原图</button>
+            <button class="btn" id="btn-save" disabled>保存到相册</button>
+            <button class="btn btn-full" id="btn-share" disabled>
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" /></svg>
+                分享图片
+            </button>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // --- 应用逻辑 ---
+        const ui = {
+            uploadArea: document.getElementById('upload-area'),
+            fileInput: document.getElementById('file-input'),
+            previewContainer: document.getElementById('preview-container'),
+            previewImg: document.getElementById('preview-img'),
+            loader: document.getElementById('loader'),
+            btnEnc: document.getElementById('btn-enc'),
+            btnDec: document.getElementById('btn-dec'),
+            btnRestore: document.getElementById('btn-restore'),
+            btnSave: document.getElementById('btn-save'),
+            btnShare: document.getElementById('btn-share'),
+            themeToggle: document.getElementById('theme-toggle'),
+            formatToggle: document.getElementById('format-toggle'),
+            toast: document.getElementById('toast'),
+            carouselIndicator: document.getElementById('carousel-indicator')
+        };
+
+        let imageQueue = []; // Array of { originalBlob, currentBlob, name }
+        let currentQueueIndex = 0;
+        let currentBlob = null; // Matches currentQueueIndex item
+        let isLossless = true;
+        let batchMode = 'enc';
+        
+        let isBatchProcessing = false;
+        let processingIndex = 0;
+        
+        let isSavingBatch = false;
+        let savingIndex = 0;
+
+        const MAX_PIXELS = 16000000;
+        const MAX_SIDE = 4000;
+
+        function showToast(msg) {
+            ui.toast.textContent = msg;
+            ui.toast.classList.add('show');
+            setTimeout(() => ui.toast.classList.remove('show'), 2500);
+        }
+
+        // Global native callback handlers
+        window.onSaveSuccess = () => {
+            if (isSavingBatch) {
+                savingIndex++;
+                saveNextInBatch();
+            } else {
+                setProcessing(false);
+                showToast("成功保存至相册！");
+            }
+        };
+        window.onSaveFailed = (err) => {
+            if (isSavingBatch) {
+                showToast(`保存第 ${savingIndex + 1} 张失败：` + err);
+                savingIndex++;
+                saveNextInBatch();
+            } else {
+                setProcessing(false);
+                showToast("保存失败：" + err);
+            }
+        };
+        window.onShareSuccess = () => {
+            setProcessing(false);
+            showToast("已成功发起分享！");
+        };
+        window.onShareFailed = (err) => {
+            setProcessing(false);
+            showToast("分享失败：" + err);
+        };
+        window.onShareWarning = (warn) => {
+            setProcessing(false);
+            showToast(warn);
+        };
+
+        // Native processing callback handlers
+        window.onProcessSuccess = (base64Result, index) => {
+            const mime = isLossless ? 'image/png' : 'image/jpeg';
+            const blob = base64ToBlob(base64Result, mime);
+            
+            const idx = parseInt(index, 10);
+            if (idx >= 0 && idx < imageQueue.length) {
+                imageQueue[idx].currentBlob = blob;
+            }
+            
+            if (isBatchProcessing) {
+                processingIndex++;
+                processNextInBatch();
+            } else {
+                // Fallback / Single image processing completes
+                displayCurrentImage();
+                showToast(batchMode === 'enc' ? '混淆成功' : '解密还原成功');
+            }
+        };
+
+        window.onProcessFailed = (err, index) => {
+            const idx = parseInt(index, 10);
+            showToast(`第 ${idx + 1} 张图片处理失败：` + err);
+            if (isBatchProcessing) {
+                processingIndex++;
+                processNextInBatch();
+            } else {
+                setProcessing(false);
+            }
+        };
+
+        // Helper to convert Base64 string back to Blob
+        function base64ToBlob(base64, mimeType) {
+            const byteCharacters = atob(base64);
+            const byteArrays = [];
+            for (let offset = 0; offset < byteCharacters.length; offset += 512) {
+                const slice = byteCharacters.slice(offset, offset + 512);
+                const byteNumbers = new Array(slice.length);
+                for (let i = 0; i < slice.length; i++) {
+                    byteNumbers[i] = slice.charCodeAt(i);
+                }
+                const byteArray = new Uint8Array(byteNumbers);
+                byteArrays.push(byteArray);
+            }
+            return new Blob(byteArrays, {type: mimeType});
+        }
+
+        function setProcessing(isProcessing) {
+            if (isProcessing) {
+                ui.loader.classList.add('active');
+            } else {
+                ui.loader.classList.remove('active');
+            }
+            const buttons = [ui.btnEnc, ui.btnDec, ui.btnRestore, ui.btnSave, ui.btnShare];
+            buttons.forEach(btn => btn.disabled = isProcessing || imageQueue.length === 0);
+            ui.uploadArea.style.pointerEvents = isProcessing ? 'none' : 'auto';
+        }
+
+        function updateCarouselUI() {
+            if (imageQueue.length > 1) {
+                ui.carouselIndicator.style.display = 'block';
+                ui.carouselIndicator.textContent = `${currentQueueIndex + 1} / ${imageQueue.length}`;
+            } else {
+                ui.carouselIndicator.style.display = 'none';
+            }
+        }
+
+        function displayCurrentImage() {
+            if (imageQueue.length === 0) {
+                ui.previewContainer.style.display = 'none';
+                ui.previewImg.src = '';
+                currentBlob = null;
+                setProcessing(false);
+                return;
+            }
+            const item = imageQueue[currentQueueIndex];
+            currentBlob = item.currentBlob;
+            
+            if (ui.previewImg.src && ui.previewImg.src.startsWith('blob:')) {
+                URL.revokeObjectURL(ui.previewImg.src);
+            }
+            const url = URL.createObjectURL(currentBlob);
+            ui.previewImg.src = url;
+            ui.previewContainer.style.display = 'block';
+            setProcessing(false);
+            updateCarouselUI();
+        }
+
+        function processImage(mode) {
+            if (imageQueue.length === 0) return;
+            setProcessing(true);
+            isBatchProcessing = true;
+            batchMode = mode;
+            processingIndex = 0;
+            
+            processNextInBatch();
+        }
+
+        async function processNextInBatch() {
+            if (processingIndex >= imageQueue.length) {
+                isBatchProcessing = false;
+                setProcessing(false);
+                displayCurrentImage();
+                showToast(batchMode === 'enc' ? '批量混淆成功' : '批量解密成功');
+                return;
+            }
+            
+            document.getElementById('loader-text').textContent = `正在处理第 ${processingIndex + 1} / ${imageQueue.length} 张...`;
+            
+            try {
+                const item = imageQueue[processingIndex];
+                const base64 = await blobToBase64(item.currentBlob);
+                if (window.NativeAndroid && window.NativeAndroid.processImageNative) {
+                    window.NativeAndroid.processImageNative(base64, batchMode, isLossless, processingIndex);
+                } else {
+                    // Browser mode simulation
+                    setTimeout(() => {
+                        window.onProcessSuccess(base64, processingIndex);
+                    }, 300);
+                }
+            } catch (err) {
+                console.error(err);
+                showToast(`第 ${processingIndex + 1} 张处理失败`);
+                processingIndex++;
+                processNextInBatch();
+            }
+        }
+
+        // Helper to load and downscale a single image
+        function loadAndDownscaleImage(file) {
+            return new Promise((resolve) => {
+                const url = URL.createObjectURL(file);
+                const img = new Image();
+                img.onload = () => {
+                    const width = img.naturalWidth || img.width;
+                    const height = img.naturalHeight || img.height;
+                    const pixels = width * height;
+                    
+                    if (pixels > MAX_PIXELS || width > MAX_SIDE || height > MAX_SIDE) {
+                        const ratio = Math.min(Math.sqrt(MAX_PIXELS / pixels), MAX_SIDE / width, MAX_SIDE / height, 1);
+                        const newW = Math.max(1, Math.round(width * ratio));
+                        const newH = Math.max(1, Math.round(height * ratio));
+                        
+                        const canvas = document.createElement('canvas');
+                        canvas.width = newW;
+                        canvas.height = newH;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, newW, newH);
+                        
+                        img.onload = null;
+                        img.onerror = null;
+                        img.src = '';
+                        
+                        canvas.toBlob(blob => {
+                            canvas.width = 0;
+                            canvas.height = 0;
+                            URL.revokeObjectURL(url);
+                            resolve({ originalBlob: blob, currentBlob: blob, name: file.name });
+                        }, 'image/jpeg', 0.95);
+                    } else {
+                        img.onload = null;
+                        img.onerror = null;
+                        img.src = '';
+                        URL.revokeObjectURL(url);
+                        resolve({ originalBlob: file, currentBlob: file, name: file.name });
+                    }
+                };
+                img.onerror = () => {
+                    URL.revokeObjectURL(url);
+                    img.onload = null;
+                    img.onerror = null;
+                    img.src = '';
+                    resolve(null);
+                };
+                img.src = url;
+            });
+        }
+
+        ui.uploadArea.addEventListener('click', () => ui.fileInput.click());
+        
+        ui.fileInput.addEventListener('change', async (e) => {
+            const files = Array.from(e.target.files);
+            if (files.length === 0) return;
+            
+            setProcessing(true);
+            document.getElementById('loader-text').textContent = "正在导入并优化图片...";
+            
+            const results = await Promise.all(files.map(file => loadAndDownscaleImage(file)));
+            imageQueue = results.filter(item => item !== null);
+            currentQueueIndex = 0;
+            
+            if (imageQueue.length > 0) {
+                displayCurrentImage();
+            } else {
+                showToast("未成功读取任何图片");
+                setProcessing(false);
+            }
+            ui.fileInput.value = '';
+        });
+
+        ui.btnEnc.addEventListener('click', () => processImage('enc'));
+        ui.btnDec.addEventListener('click', () => processImage('dec'));
+        
+        ui.btnRestore.addEventListener('click', () => {
+            if (imageQueue.length > 0) {
+                imageQueue.forEach(item => {
+                    item.currentBlob = item.originalBlob;
+                });
+                displayCurrentImage();
+                showToast("已恢复所有原图");
+            }
+        });
+
+        // Touch Swipe Navigation for Multi-image carousel
+        let touchStartX = 0;
+        let touchStartY = 0;
+
+        ui.previewContainer.addEventListener('touchstart', (e) => {
+            if (imageQueue.length <= 1) return;
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+
+        ui.previewContainer.addEventListener('touchend', (e) => {
+            if (imageQueue.length <= 1) return;
+            const diffX = e.changedTouches[0].clientX - touchStartX;
+            const diffY = e.changedTouches[0].clientY - touchStartY;
+            
+            // Validate horizontal swipe with a threshold of 40 pixels
+            if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 40) {
+                if (diffX > 0) {
+                    // Swipe right -> Prev
+                    currentQueueIndex = (currentQueueIndex - 1 + imageQueue.length) % imageQueue.length;
+                } else {
+                    // Swipe left -> Next
+                    currentQueueIndex = (currentQueueIndex + 1) % imageQueue.length;
+                }
+                displayCurrentImage();
+            }
+        }, { passive: true });
+
+        // Toggle theme icon based on current mode
+        function updateThemeIcon() {
+            const isLight = document.body.classList.contains('light-mode');
+            if (isLight) {
+                ui.themeToggle.innerHTML = `<svg class="theme-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>`;
+            } else {
+                ui.themeToggle.innerHTML = `<svg class="theme-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>`;
+            }
+        }
+
+        // Theme Toggle Event
+        ui.themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('light-mode');
+            const isLight = document.body.classList.contains('light-mode');
+            localStorage.setItem('theme', isLight ? 'light' : 'dark');
+            updateThemeIcon();
+        });
+
+        function applyMonetTheme() {
+            if (window.NativeAndroid && window.NativeAndroid.getSystemColors) {
+                try {
+                    const colors = JSON.parse(window.NativeAndroid.getSystemColors());
+                    if (colors.supported) {
+                        const root = document.documentElement;
+                        root.style.setProperty('--monet-primary', colors.accent);
+                        root.style.setProperty('--monet-primary-dark', colors.accentDark);
+                        root.style.setProperty('--monet-bg', colors.neutralBg);
+                        root.style.setProperty('--monet-surface', colors.neutralSurface + 'CC');
+                        document.body.classList.add('use-monet');
+                    }
+                } catch (e) {
+                    console.error("Monet coloring failed", e);
+                }
+            }
+        }
+
+        // Apply saved theme preference, defaulting to light mode on first use
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'dark') {
+            document.body.classList.remove('light-mode');
+        } else {
+            document.body.classList.add('light-mode');
+        }
+        updateThemeIcon();
+        applyMonetTheme();
+
+        // Format Toggle logic
+        function updateFormatUI() {
+            if (isLossless) {
+                ui.formatToggle.textContent = "无损 (PNG)";
+                ui.formatToggle.classList.remove('lossy');
+            } else {
+                ui.formatToggle.textContent = "有损 (JPG)";
+                ui.formatToggle.classList.add('lossy');
+            }
+        }
+
+        ui.formatToggle.addEventListener('click', () => {
+            isLossless = !isLossless;
+            localStorage.setItem('format', isLossless ? 'png' : 'jpg');
+            updateFormatUI();
+        });
+
+        // Initialize format preference
+        const savedFormat = localStorage.getItem('format');
+        isLossless = (savedFormat !== 'jpg'); // Default to true (png)
+        updateFormatUI();
+
+        // Helper to convert blob to base64
+        function blobToBase64(blob) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(blob);
+                reader.onloadend = () => {
+                    const base64data = reader.result.split(',')[1];
+                    resolve(base64data);
+                };
+                reader.onerror = reject;
+            });
+        }
+
+        // Sequential save logic
+        async function saveNextInBatch() {
+            if (savingIndex >= imageQueue.length) {
+                isSavingBatch = false;
+                setProcessing(false);
+                showToast(`成功保存 ${imageQueue.length} 张图片到相册！`);
+                return;
+            }
+            
+            document.getElementById('loader-text').textContent = `正在保存第 ${savingIndex + 1} / ${imageQueue.length} 张...`;
+            
+            try {
+                const item = imageQueue[savingIndex];
+                const ext = isLossless ? 'png' : 'jpg';
+                const fileName = `小番茄混淆_${Date.now()}_${savingIndex + 1}.${ext}`;
+                const base64 = await blobToBase64(item.currentBlob);
+                
+                if (window.NativeAndroid && window.NativeAndroid.saveImageToGallery) {
+                    window.NativeAndroid.saveImageToGallery(base64, fileName);
+                } else {
+                    // Browser download fallback
+                    const url = URL.createObjectURL(item.currentBlob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = fileName;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                    
+                    // Trigger callback manually for web
+                    setTimeout(() => {
+                        window.onSaveSuccess();
+                    }, 100);
+                }
+            } catch (e) {
+                console.error(e);
+                showToast(`保存第 ${savingIndex + 1} 张图片失败`);
+                savingIndex++;
+                saveNextInBatch();
+            }
+        }
+
+        // Save Image directly to Photo Gallery
+        ui.btnSave.addEventListener('click', async () => {
+            if (imageQueue.length === 0) return;
+            setProcessing(true);
+            isSavingBatch = true;
+            savingIndex = 0;
+            
+            saveNextInBatch();
+        });
+
+        // Universal Native Share Trigger
+        ui.btnShare.addEventListener('click', async () => {
+            if (imageQueue.length === 0) return;
+            setProcessing(true);
+            document.getElementById('loader-text').textContent = "正在准备分享图片...";
+            
+            const ext = isLossless ? 'png' : 'jpg';
+            const timestamp = Date.now();
+            
+            try {
+                if (imageQueue.length === 1) {
+                    const item = imageQueue[0];
+                    const fileName = `小番茄混淆_${timestamp}.${ext}`;
+                    const base64 = await blobToBase64(item.currentBlob);
+                    
+                    if (window.NativeAndroid && window.NativeAndroid.shareToApp) {
+                        window.NativeAndroid.shareToApp(base64, fileName, '');
+                    } else if (navigator.share) {
+                        const mime = isLossless ? 'image/png' : 'image/jpeg';
+                        const file = new File([item.currentBlob], fileName, { type: mime });
+                        await navigator.share({
+                            files: [file],
+                            title: '分享图片'
+                        });
+                        setProcessing(false);
+                    } else {
+                        showToast("请在手机App内使用分享功能");
+                        setProcessing(false);
+                    }
+                } else {
+                    // Batch Share
+                    if (window.NativeAndroid && window.NativeAndroid.shareMultipleToApp) {
+                        const base64Array = [];
+                        const fileNameArray = [];
+                        
+                        for (let i = 0; i < imageQueue.length; i++) {
+                            const base64 = await blobToBase64(imageQueue[i].currentBlob);
+                            base64Array.push(base64);
+                            fileNameArray.push(`小番茄混淆_${timestamp}_${i + 1}.${ext}`);
+                        }
+                        
+                        const base64Json = JSON.stringify(base64Array);
+                        const fileNamesJson = JSON.stringify(fileNameArray);
+                        
+                        window.NativeAndroid.shareMultipleToApp(base64Json, fileNamesJson, '');
+                    } else if (navigator.share) {
+                        const files = [];
+                        for (let i = 0; i < imageQueue.length; i++) {
+                            const fileName = `小番茄混淆_${timestamp}_${i + 1}.${ext}`;
+                            const mime = isLossless ? 'image/png' : 'image/jpeg';
+                            files.push(new File([imageQueue[i].currentBlob], fileName, { type: mime }));
+                        }
+                        await navigator.share({
+                            files: files,
+                            title: '批量分享图片'
+                        });
+                        setProcessing(false);
+                    } else {
+                        showToast("请在手机App内使用批量分享功能");
+                        setProcessing(false);
+                    }
+                }
+            } catch (e) {
+                setProcessing(false);
+                showToast("分享失败：" + e.message);
+            }
+        });
+    </script>
+</body>
+</html>

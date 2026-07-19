@@ -1,0 +1,13 @@
+{
+  "appId": "com.xiaofanqie.hunxiao",
+  "appName": "小番茄混淆",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "buildOptions": {
+      "releaseType": "APK"
+    }
+  }
+}
